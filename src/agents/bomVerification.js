@@ -96,6 +96,51 @@ function collectComponents(project = {}) {
   return [...byRef.values()];
 }
 
+function normalized(value) {
+  return value === null || value === undefined ? '' : String(value).trim().toLowerCase();
+}
+
+function presentValue(value) {
+  return value !== null && value !== undefined && String(value).trim() !== '' && !PLACEHOLDER.test(String(value).trim());
+}
+
+function auditPartConsistency(project = {}) {
+  const bomItems = Array.isArray(project)
+    ? project
+    : project.bom?.line_items || project.bom?.items || project.line_items || project.items || [];
+  const schematicItems = project.schematic?.components || [];
+  const bomByRef = new Map(bomItems
+    .filter(item => item && (item.ref || item.reference))
+    .map(item => [item.ref || item.reference, item]));
+  const blockers = [];
+  const components = schematicItems.map(item => {
+    const ref = String(item.ref || item.reference || 'UNREFERENCED').trim();
+    const bom = bomByRef.get(ref);
+    const issues = [];
+    const bomMpn = valueOf(bom, ['mpn', 'manufacturer_part_number', 'part_number']);
+    const schematicMpn = valueOf(item, ['mpn', 'manufacturer_part_number', 'part_number']);
+    const bomFootprint = valueOf(bom, ['footprint', 'kicad_footprint']);
+    const schematicFootprint = valueOf(item, ['footprint', 'kicad_footprint']);
+    if (!bom) issues.push('schematic component has no matching BOM line item');
+    if (bom && normalized(bomMpn) !== normalized(schematicMpn)) issues.push('BOM and schematic manufacturer part numbers do not match');
+    if (bom && normalized(bomFootprint) !== normalized(schematicFootprint)) issues.push('BOM and schematic KiCad footprints do not match');
+    if (!presentValue(item.symbol_library_id) && !presentValue(item.symbolLibraryId)) issues.push('verified KiCad symbol library ID is missing');
+    if (!presentValue(item.symbol_name) && !presentValue(item.symbolName)) issues.push('verified KiCad symbol name is missing');
+    if (item.pin_map_verified !== true) issues.push('KiCad pin-map verification is not approved');
+    if (item.footprint_verified !== true) issues.push('KiCad footprint verification is not approved');
+    blockers.push(...issues.map(issue => `${ref}: ${issue}`));
+    return { ref, issues, status: issues.length ? 'BLOCKED' : 'PASS' };
+  });
+  return {
+    gate: 'bom-kicad-part-consistency',
+    verified: blockers.length === 0,
+    status: blockers.length ? 'BLOCKED' : 'PASS',
+    component_count: components.length,
+    blockers,
+    components
+  };
+}
+
 function auditBom(project = {}) {
   const components = collectComponents(project);
   const componentReports = components.map(item => auditComponent(item));
@@ -117,4 +162,4 @@ function auditBom(project = {}) {
   };
 }
 
-module.exports = { auditBom, auditComponent, collectComponents, REQUIRED_FIELDS };
+module.exports = { auditBom, auditComponent, auditPartConsistency, collectComponents, REQUIRED_FIELDS };

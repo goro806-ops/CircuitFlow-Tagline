@@ -39,3 +39,5 @@ npm run audit:bom -- ./project-export.json --json --output bom-audit.json
 ```
 
 The report contains per-reference issues and warnings. Exit code `0` means no blocking component evidence was found; exit code `1` means the BOM cannot satisfy the manufacturer-part gate; exit code `2` means the input or command is invalid. A passing audit is only a verification-candidate result and still requires the named reviewer approval recorded in the evidence index.
+
+The production release gate also performs a cross-domain `bom-kicad-part-consistency` audit for every schematic reference. It blocks when a schematic reference has no BOM line, when the BOM and schematic MPNs or KiCad footprints differ, or when the schematic lacks an approved symbol-library ID, symbol name, pin-map verification, or footprint verification. These checks prevent a verified BOM record from being silently paired with a different generated symbol or footprint.

@@ -2,7 +2,7 @@
 
 const crypto = require('crypto');
 const { assessDesignReadiness } = require('./exportKicad');
-const { auditBom } = require('./bomVerification');
+const { auditBom, auditPartConsistency } = require('./bomVerification');
 const { auditVendorModels } = require('../engine/vendorModels');
 
 const REQUIRED_REVIEW_ROLES = [
@@ -75,6 +75,7 @@ function evaluateReleaseReadiness(project = {}) {
   const signoff = project.release_signoff || {};
   const evidence = project.release_evidence || {};
   const bomAudit = auditBom(project);
+  const partConsistencyAudit = auditPartConsistency(project);
   const spiceAudit = auditVendorModels(project);
   const release_revision = releaseFingerprint(project);
 
@@ -83,6 +84,7 @@ function evaluateReleaseReadiness(project = {}) {
     blockers.push(...design.warnings.map(message => `design: ${message}`));
   }
   if (!bomAudit.verified) blockers.push(...bomAudit.blockers.map(message => `bom: ${message}`));
+  if (!partConsistencyAudit.verified) blockers.push(...partConsistencyAudit.blockers.map(message => `bom-kicad: ${message}`));
   if (!spiceAudit.verified) blockers.push(...spiceAudit.blockers.map(message => `simulation: ${message}`));
   if (exportReadiness.pcb?.status !== 'PASSED') blockers.push('validation: KiCad PCB DRC is not recorded as passed for this project');
   if (exportReadiness.schematic?.status !== 'PASSED') blockers.push('validation: KiCad schematic ERC is not recorded as passed for this project');
@@ -113,6 +115,7 @@ function evaluateReleaseReadiness(project = {}) {
     required_review_roles: REQUIRED_REVIEW_ROLES,
     automated_design_assessment: design,
     automated_bom_audit: bomAudit,
+    automated_part_consistency_audit: partConsistencyAudit,
     automated_spice_model_audit: spiceAudit
   };
 }
