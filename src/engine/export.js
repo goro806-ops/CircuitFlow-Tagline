@@ -3,11 +3,11 @@
  * CircuitFlow Platform
  */
 
-const archiver = require('archiver');
+const { ZipArchive } = require('archiver');
 
 async function bundleReleasePackage(projectData = {}) {
   return new Promise((resolve, reject) => {
-    const archive = archiver('zip', { zlib: { level: 9 } });
+    const archive = new ZipArchive({ zlib: { level: 9 } });
     const buffers = [];
 
     archive.on('data', data => buffers.push(data));
