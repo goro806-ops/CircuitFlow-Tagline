@@ -38,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           cp "$SPICE_MODEL_FILE" ./TLV75533P_TRANS.lib
+          printf 'set ngbehavior=ps\n' > .spiceinit
           ngspice -b -o spice-output.log tlv75533p-vendor-model.cir
           test -s spice-output.log
           grep -E 'vout_(min|max|nom|step_min|step_max)' spice-output.log

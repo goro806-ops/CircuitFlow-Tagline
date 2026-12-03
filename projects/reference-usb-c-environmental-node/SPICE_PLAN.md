@@ -29,7 +29,7 @@ These limits are project acceptance criteria, not a certification claim. They mu
 - Archive SHA-256: `2792e5695c960b7823bf63bb137a50e28abbce25979031886d901036fcadb0d6`.
 - Extracted model: `TLV75533P_TRANS.lib`.
 - Extracted model SHA-256: `965b1877f574dab28e6e0a3ee9098a75325cf104ddf7cd103cf6307c2a918d34`.
-- Dialect: PSpice transient model; ngspice compatibility must be demonstrated by CI rather than assumed.
+- Dialect: PSpice transient model. ngspice 42 and 45.2 require the documented `.spiceinit` setting `set ngbehavior=ps` for this model's PSpice behavioral expressions; CI enables that setting explicitly and does not modify the vendor file.
 
 TI states that this model includes startup behavior, line transients, load transients, current limit, and current foldback. TI also states that quiescent current, noise characteristics, and temperature effects are not modeled. Those limitations prevent the model from being treated as a complete sign-off or thermal certification result.
 
