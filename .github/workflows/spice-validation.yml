@@ -29,7 +29,7 @@ jobs:
           printf '%s  %s\n' '2792e5695c960b7823bf63bb137a50e28abbce25979031886d901036fcadb0d6' SBVM831.zip | sha256sum --check
           mkdir model
           unzip -q SBVM831.zip -d model
-          printf '%s  %s\n' '965b1877f574dab28e6e0a3ee9098a75325cf104ddf7cd103cf6307c2a918d34' model/TLV75533P_TRANS.lib | sha256sum --check
+          printf '%s  %s\n' '965b1877f574dab28e6e0a3ee9098a75325cf104ddf7cd103fc6307c2a918d34' model/TLV75533P_TRANS.lib | sha256sum --check
 
       - name: Run vendor-model transient deck
         working-directory: projects/reference-usb-c-environmental-node
