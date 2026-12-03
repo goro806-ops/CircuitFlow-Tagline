@@ -1,0 +1,21 @@
+* CircuitFlow reference project: TLV75533P vendor-model validation deck
+* The model is downloaded from TI in CI and is intentionally not committed to Git.
+* XU1 pin order is the TI model order: EN GND VIN VOUT NC.
+.include TLV75533P_TRANS.lib
+
+VUSB USB_VBUS_5V 0 DC 5
+VEN EN 0 DC 5
+CIN USB_VBUS_5V 0 1u
+COUT VOUT 0 1u
+* 100 mA nominal load; step to 150 mA for transient characterization.
+ILOAD VOUT 0 PWL(0 0.1 1m 0.1 1.001m 0.15 3m 0.15 3.001m 0.1 5m 0.1)
+XU1 EN 0 USB_VBUS_5V VOUT NC TLV75533P_TRANS
+
+.tran 1u 5m 0 1u
+.save V(USB_VBUS_5V) V(EN) V(VOUT) I(VUSB)
+.measure tran vout_min MIN V(VOUT) FROM=0 TO=5m
+.measure tran vout_max MAX V(VOUT) FROM=0 TO=5m
+.measure tran vout_nom AVG V(VOUT) FROM=0 TO=1m
+.measure tran vout_step_min MIN V(VOUT) FROM=1m TO=3m
+.measure tran vout_step_max MAX V(VOUT) FROM=1m TO=3m
+.end

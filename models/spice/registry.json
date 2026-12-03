@@ -3,6 +3,22 @@
   "purpose": "Registry of vendor-supplied models approved for ingestion; model files are not bundled until their license permits redistribution.",
   "models": [
     {
+      "id": "ti-tlv75533p-unencrypted",
+      "vendor": "Texas Instruments",
+      "part_number": "TLV75533P",
+      "family": "LDO PSpice transient model",
+      "source_url": "https://www.ti.com/lit/zip/SBVM831",
+      "simulators": ["PSpice", "ngspice-compatibility-review-required"],
+      "model_level": "manufacturer transient macromodel",
+      "status": "source-available-not-ingested",
+      "source_archive_sha256": "2792e5695c960b7823bf63bb137a50e28abbce25979031886d901036fcadb0d6",
+      "model_file_sha256": "965b1877f574dab28e6e0a3ee9098a75325cf104ddf7cd103fc6307c2a918d34",
+      "pin_order": "1=EN,2=GND,3=VIN,4=VOUT,5=NC",
+      "license_action": "Download from the official TI product page and retain the vendor terms with the private model artifact; do not publish the model file in Git.",
+      "known_limits": ["TI states quiescent current, noise, and temperature effects are not modeled", "PSpice dialect compatibility with ngspice must be demonstrated", "Model validation is not a substitute for datasheet, thermal, prototype, or regulatory review"],
+      "validation_required": ["syntax and convergence", "pin mapping", "100 mA operating point", "0-to-150 mA load transient", "enable and startup", "current limit and dropout characterization"]
+    },
+    {
       "id": "rohm-ldo-macromodel",
       "vendor": "ROHM",
       "family": "LDO IC PSpice macromodel",

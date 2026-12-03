@@ -1,7 +1,5 @@
-# Generated KiCad Artifacts
+# Generated CircuitFlow KiCad starter artifacts
 
-These files were generated from the reference project manifest by CircuitFlow’s KiCad exporter.
+Status: **REVIEW_REQUIRED**. These files are not production-ready. They are a netlist-only export with a provisional board outline and placements.
 
-The exporter reports `REVIEW_REQUIRED`, not production readiness. The schematic is intentionally netlist-only until verified KiCad library symbols, exact package footprints, and human-approved pin maps are assigned. The PCB is a provisional placement outline and is not routed or manufacturable.
-
-The files are useful for exercising the export and evidence pipeline. They must not be sent to a board house, used for safety claims, or treated as an approved release. KiCad CLI ERC/DRC must be run in the official validation container after the schematic and PCB are completed in KiCad.
+The source project records the corrected TLV75533P DBV package pin map and the separate TI vendor SPICE model pin order. Verified KiCad symbols, footprints, routed traces, ERC/DRC review, SPICE evidence, and human release approvals are still required.

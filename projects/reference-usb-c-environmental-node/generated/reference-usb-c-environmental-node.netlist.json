@@ -29,12 +29,24 @@
       "symbol_name": "TLV75533PDBVR",
       "footprint_verified": false,
       "pin_map_verified": false,
+      "spice_model": {
+        "id": "ti-tlv75533p-unencrypted",
+        "source_url": "https://www.ti.com/lit/zip/SBVM831",
+        "license_status": "official-download-private-use",
+        "dialect": "PSpice; ngspice compatibility pending",
+        "pin_order": "1=EN,2=GND,3=VIN,4=VOUT,5=NC",
+        "validation_evidence_id": "SPICE-TLV75533P-001",
+        "validation_evidence": [
+          "official TI model archive SBVM831",
+          "official TI TLV755P datasheet pin configuration"
+        ]
+      },
       "pins": {
-        "1": "GND",
-        "2": "USB_VBUS_5V",
-        "3": "+3V3",
-        "4": "U1_EN",
-        "5": "USB_VBUS_5V"
+        "1": "USB_VBUS_5V",
+        "2": "GND",
+        "3": "USB_VBUS_5V",
+        "4": "NC",
+        "5": "+3V3"
       }
     },
     {
@@ -217,15 +229,15 @@
         "J1.A9",
         "J1.B4",
         "J1.B9",
-        "U1.2",
-        "U1.5",
+        "U1.1",
+        "U1.3",
         "C1.1"
       ]
     },
     {
       "name": "+3V3",
       "connected": [
-        "U1.3",
+        "U1.5",
         "U2.VDD",
         "U3.2",
         "U3.6",
@@ -245,7 +257,7 @@
         "J1.A12",
         "J1.B1",
         "J1.B12",
-        "U1.1",
+        "U1.2",
         "U2.VSS",
         "U3.1",
         "U3.5",
@@ -314,146 +326,5 @@
       ]
     }
   ],
-  "bom": [
-    {
-      "ref": "J1",
-      "quantity": "1",
-      "description": "USB Type-C receptacle power/data connector",
-      "manufacturer": "Molex",
-      "mpn": "1054500101",
-      "footprint": "Connector_USB:USB_C_Receptacle_Molex_1054500101",
-      "status": "provisional",
-      "verification_notes": "Verify manufacturer drawing and exact KiCad footprint"
-    },
-    {
-      "ref": "U1",
-      "quantity": "1",
-      "description": "3.3 V 500 mA LDO",
-      "manufacturer": "Texas Instruments",
-      "mpn": "TLV75533PDBVR",
-      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
-      "status": "provisional",
-      "verification_notes": "Confirm package pinout and thermal copper"
-    },
-    {
-      "ref": "U2",
-      "quantity": "1",
-      "description": "Arm Cortex-M0+ MCU",
-      "manufacturer": "STMicroelectronics",
-      "mpn": "STM32G031K8T6",
-      "footprint": "Package_QFP:LQFP-32_7x7mm_P0.8mm",
-      "status": "provisional",
-      "verification_notes": "Verify exact orderable package and alternate status"
-    },
-    {
-      "ref": "U3",
-      "quantity": "1",
-      "description": "Temperature humidity pressure sensor",
-      "manufacturer": "Bosch Sensortec",
-      "mpn": "BME280",
-      "footprint": "Sensor_Mechanical:BME280",
-      "status": "provisional",
-      "verification_notes": "Verify exact supplier MPN and land pattern"
-    },
-    {
-      "ref": "D1",
-      "quantity": "1",
-      "description": "Low-capacitance ESD protection",
-      "manufacturer": "Texas Instruments",
-      "mpn": "TPD1E05U06DPYTG4",
-      "footprint": "Package_TO_SOT_SMD:USON-2-1x1mm",
-      "status": "provisional",
-      "verification_notes": "Confirm topology and package availability"
-    },
-    {
-      "ref": "R1",
-      "quantity": "1",
-      "description": "USB-C CC1 pulldown 5.1 kOhm",
-      "manufacturer": "Yageo",
-      "mpn": "RC0402FR-075K1L",
-      "footprint": "Resistor_SMD:R_0402_1005Metric",
-      "status": "provisional",
-      "verification_notes": "Verify tolerance and lifecycle"
-    },
-    {
-      "ref": "R2",
-      "quantity": "1",
-      "description": "USB-C CC2 pulldown 5.1 kOhm",
-      "manufacturer": "Yageo",
-      "mpn": "RC0402FR-075K1L",
-      "footprint": "Resistor_SMD:R_0402_1005Metric",
-      "status": "provisional",
-      "verification_notes": "Verify tolerance and lifecycle"
-    },
-    {
-      "ref": "R3",
-      "quantity": "1",
-      "description": "I2C SDA pullup 10 kOhm",
-      "manufacturer": "Yageo",
-      "mpn": "RC0402FR-0710KL",
-      "footprint": "Resistor_SMD:R_0402_1005Metric",
-      "status": "provisional",
-      "verification_notes": "Calculate rise time with bus capacitance"
-    },
-    {
-      "ref": "R4",
-      "quantity": "1",
-      "description": "I2C SCL pullup 10 kOhm",
-      "manufacturer": "Yageo",
-      "mpn": "RC0402FR-0710KL",
-      "footprint": "Resistor_SMD:R_0402_1005Metric",
-      "status": "provisional",
-      "verification_notes": "Calculate rise time with bus capacitance"
-    },
-    {
-      "ref": "C1",
-      "quantity": "1",
-      "description": "USB input bypass 1 uF 10 V X5R",
-      "manufacturer": "Murata",
-      "mpn": "GRM155R61A105KE15D",
-      "footprint": "Capacitor_SMD:C_0402_1005Metric",
-      "status": "provisional",
-      "verification_notes": "Verify DC bias derating"
-    },
-    {
-      "ref": "C2",
-      "quantity": "1",
-      "description": "LDO output 1 uF 10 V X5R",
-      "manufacturer": "Murata",
-      "mpn": "GRM155R61A105KE15D",
-      "footprint": "Capacitor_SMD:C_0402_1005Metric",
-      "status": "provisional",
-      "verification_notes": "Verify DC bias derating"
-    },
-    {
-      "ref": "C3",
-      "quantity": "1",
-      "description": "MCU decoupling 100 nF",
-      "manufacturer": "Murata",
-      "mpn": "GRM155R71C104KA01D",
-      "footprint": "Capacitor_SMD:C_0402_1005Metric",
-      "status": "provisional",
-      "verification_notes": "Verify voltage rating"
-    },
-    {
-      "ref": "C4",
-      "quantity": "1",
-      "description": "Sensor decoupling 100 nF",
-      "manufacturer": "Murata",
-      "mpn": "GRM155R71C104KA01D",
-      "footprint": "Capacitor_SMD:C_0402_1005Metric",
-      "status": "provisional",
-      "verification_notes": "Verify voltage rating"
-    },
-    {
-      "ref": "J2",
-      "quantity": "1",
-      "description": "SWD programming header",
-      "manufacturer": "Samtec",
-      "mpn": "FTSH-105-01-L-DV-K",
-      "footprint": "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical",
-      "status": "provisional",
-      "verification_notes": "Verify assembly and programming fixture interface"
-    }
-  ]
+  "bom": []
 }

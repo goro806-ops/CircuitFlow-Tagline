@@ -1,0 +1,51 @@
+name: Reference SPICE Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tlv75533p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install ngspice and archive tools
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ngspice unzip
+
+      - name: Download official TI unencrypted model
+        working-directory: /tmp
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output SBVM831.zip https://www.ti.com/lit/zip/SBVM831
+          printf '%s  %s\n' '2792e5695c960b7823bf63bb137a50e28abbce25979031886d901036fcadb0d6' SBVM831.zip | sha256sum --check
+          mkdir model
+          unzip -q SBVM831.zip -d model
+          printf '%s  %s\n' '965b1877f574dab28e6e0a3ee9098a75325cf104ddf7cd103cf6307c2a918d34' model/TLV75533P_TRANS.lib | sha256sum --check
+
+      - name: Run vendor-model transient deck
+        working-directory: projects/reference-usb-c-environmental-node
+        env:
+          SPICE_MODEL_FILE: /tmp/model/TLV75533P_TRANS.lib
+        run: |
+          set -euo pipefail
+          cp "$SPICE_MODEL_FILE" ./TLV75533P_TRANS.lib
+          ngspice -b -o spice-output.log tlv75533p-vendor-model.cir
+          test -s spice-output.log
+          grep -E 'vout_(min|max|nom|step_min|step_max)' spice-output.log
+
+      - name: Upload SPICE evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-spice-evidence-${{ github.run_id }}
+          path: projects/reference-usb-c-environmental-node/spice-output.log
+          if-no-files-found: warn
