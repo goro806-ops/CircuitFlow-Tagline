@@ -9,7 +9,7 @@
     "components": [
       {"ref":"J1","mpn":"1054500101","footprint":"Connector_USB:USB_C_Receptacle_Molex_1054500101","symbol_library_id":"Connector:USB_C_Receptacle_USB2.0_16P","symbol_name":"USB_C_Receptacle_USB2.0_16P","footprint_verified":false,"pin_map_verified":false,"pins":{"A4":"USB_VBUS_5V","A9":"USB_VBUS_5V","B4":"USB_VBUS_5V","B9":"USB_VBUS_5V","A1":"GND","A12":"GND","B1":"GND","B12":"GND","A5":"USB_CC1","B5":"USB_CC2"}},
       {"ref":"U1","mpn":"TLV75533PDBVR","footprint":"Package_TO_SOT_SMD:SOT-23-5","symbol_library_id":"Regulator_Linear:TLV75533PDBVR","symbol_name":"TLV75533PDBVR","footprint_verified":false,"pin_map_verified":false,"spice_model":{"id":"ti-tlv75533p-unencrypted","source_url":"https://www.ti.com/lit/zip/SBVM831","license_status":"official-download-private-use","dialect":"PSpice; ngspice compatibility pending","pin_order":"1=EN,2=GND,3=VIN,4=VOUT,5=NC","validation_evidence_id":"SPICE-TLV75533P-001","validation_evidence":["official TI model archive SBVM831","official TI TLV755P datasheet pin configuration"]},"pins":{"1":"USB_VBUS_5V","2":"GND","3":"USB_VBUS_5V","4":"NC","5":"+3V3"}},
-      {"ref":"U2","mpn":"STM32G031K8T6","footprint":"Package_QFP:LQFP-32_7x7mm_P0.8mm","symbol_library_id":"MCU_ST_STM32G0:STM32G031K8Tx","symbol_name":"STM32G031K8Tx","footprint_verified":false,"pin_map_verified":false,"pins":{"VDD":"+3V3","VSS":"GND","SCL":"I2C_SCL","SDA":"I2C_SDA","SWDIO":"SWDIO","SWCLK":"SWCLK","NRST":"NRST"}},
+      {"ref":"U2","mpn":"STM32G031K8T6","footprint":"Package_QFP:LQFP-32_7x7mm_P0.8mm","symbol_library_id":"MCU_ST_STM32G0:STM32G031K8Tx","symbol_name":"STM32G031K8Tx","footprint_verified":false,"pin_map_verified":false,"pins":{"4":"+3V3","5":"GND","6":"NRST","19":"I2C_SCL","21":"I2C_SDA","24":"SWDIO","25":"SWCLK"}},
       {"ref":"U3","mpn":"BME280","footprint":"Sensor_Mechanical:BME280","symbol_library_id":"Sensor_Environmental:BME280","symbol_name":"BME280","footprint_verified":false,"pin_map_verified":false,"pins":{"1":"GND","2":"+3V3","3":"I2C_SDA","4":"I2C_SCL","5":"GND","6":"+3V3","7":"GND","8":"+3V3"}},
       {"ref":"D1","mpn":"TPD1E05U06DPYTG4","footprint":"Package_TO_SOT_SMD:USON-2-1x1mm","symbol_library_id":"Device:D_TVS","symbol_name":"D_TVS","footprint_verified":false,"pin_map_verified":false,"pins":{"1":"USB_CC1","2":"GND"}},
       {"ref":"R1","mpn":"RC0402FR-075K1L","footprint":"Resistor_SMD:R_0402_1005Metric","symbol_library_id":"Device:R","symbol_name":"R","footprint_verified":false,"pin_map_verified":false,"pins":{"1":"USB_CC1","2":"GND"}},
@@ -24,15 +24,15 @@
     ],
     "nets": [
       {"name":"USB_VBUS_5V","connected":["J1.A4","J1.A9","J1.B4","J1.B9","U1.1","U1.3","C1.1"]},
-      {"name":"+3V3","connected":["U1.5","U2.VDD","U3.2","U3.6","U3.8","R3.1","R4.1","C2.1","C3.1","C4.1","J2.1"]},
-      {"name":"GND","connected":["J1.A1","J1.A12","J1.B1","J1.B12","U1.2","U2.VSS","U3.1","U3.5","U3.7","D1.2","R1.2","R2.2","C1.2","C2.2","C3.2","C4.2","J2.3","J2.5"]},
+      {"name":"+3V3","connected":["U1.5","U2.4","U3.2","U3.6","U3.8","R3.1","R4.1","C2.1","C3.1","C4.1","J2.1"]},
+      {"name":"GND","connected":["J1.A1","J1.A12","J1.B1","J1.B12","U1.2","U2.5","U3.1","U3.5","U3.7","D1.2","R1.2","R2.2","C1.2","C2.2","C3.2","C4.2","J2.3","J2.5"]},
       {"name":"USB_CC1","connected":["J1.A5","D1.1","R1.1"]},
       {"name":"USB_CC2","connected":["J1.B5","R2.1"]},
-      {"name":"I2C_SDA","connected":["U2.SDA","U3.3","R3.2"]},
-      {"name":"I2C_SCL","connected":["U2.SCL","U3.4","R4.2"]},
-      {"name":"SWDIO","connected":["U2.SWDIO","J2.2"]},
-      {"name":"SWCLK","connected":["U2.SWCLK","J2.4"]},
-      {"name":"NRST","connected":["U2.NRST","J2.6"]}
+      {"name":"I2C_SDA","connected":["U2.21","U3.3","R3.2"]},
+      {"name":"I2C_SCL","connected":["U2.19","U3.4","R4.2"]},
+      {"name":"SWDIO","connected":["U2.24","J2.2"]},
+      {"name":"SWCLK","connected":["U2.25","J2.4"]},
+      {"name":"NRST","connected":["U2.6","J2.6"]}
     ]
   },
   "pcb": {

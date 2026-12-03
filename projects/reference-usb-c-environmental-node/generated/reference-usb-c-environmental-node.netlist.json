@@ -58,13 +58,13 @@
       "footprint_verified": false,
       "pin_map_verified": false,
       "pins": {
-        "VDD": "+3V3",
-        "VSS": "GND",
-        "SCL": "I2C_SCL",
-        "SDA": "I2C_SDA",
-        "SWDIO": "SWDIO",
-        "SWCLK": "SWCLK",
-        "NRST": "NRST"
+        "4": "+3V3",
+        "5": "GND",
+        "6": "NRST",
+        "19": "I2C_SCL",
+        "21": "I2C_SDA",
+        "24": "SWDIO",
+        "25": "SWCLK"
       }
     },
     {
@@ -238,7 +238,7 @@
       "name": "+3V3",
       "connected": [
         "U1.5",
-        "U2.VDD",
+        "U2.4",
         "U3.2",
         "U3.6",
         "U3.8",
@@ -258,7 +258,7 @@
         "J1.B1",
         "J1.B12",
         "U1.2",
-        "U2.VSS",
+        "U2.5",
         "U3.1",
         "U3.5",
         "U3.7",
@@ -291,7 +291,7 @@
     {
       "name": "I2C_SDA",
       "connected": [
-        "U2.SDA",
+        "U2.21",
         "U3.3",
         "R3.2"
       ]
@@ -299,7 +299,7 @@
     {
       "name": "I2C_SCL",
       "connected": [
-        "U2.SCL",
+        "U2.19",
         "U3.4",
         "R4.2"
       ]
@@ -307,21 +307,21 @@
     {
       "name": "SWDIO",
       "connected": [
-        "U2.SWDIO",
+        "U2.24",
         "J2.2"
       ]
     },
     {
       "name": "SWCLK",
       "connected": [
-        "U2.SWCLK",
+        "U2.25",
         "J2.4"
       ]
     },
     {
       "name": "NRST",
       "connected": [
-        "U2.NRST",
+        "U2.6",
         "J2.6"
       ]
     }
