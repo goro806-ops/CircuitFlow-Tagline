@@ -1,0 +1,15 @@
+ref,quantity,description,manufacturer,mpn,footprint,status,verification_notes
+J1,1,USB Type-C receptacle power/data connector,Molex,1054500101,Connector_USB:USB_C_Receptacle_Molex_1054500101,provisional,Verify manufacturer drawing and exact KiCad footprint
+U1,1,3.3 V 500 mA LDO,Texas Instruments,TLV75533PDBVR,Package_TO_SOT_SMD:SOT-23-5,provisional,Confirm package pinout and thermal copper
+U2,1,Arm Cortex-M0+ MCU,STMicroelectronics,STM32G031K8T6,Package_QFP:LQFP-32_7x7mm_P0.8mm,provisional,Verify exact orderable package and alternate status
+U3,1,Temperature humidity pressure sensor,Bosch Sensortec,BME280,Sensor_Mechanical:BME280,provisional,Verify exact supplier MPN and land pattern
+D1,1,Low-capacitance ESD protection,Texas Instruments,TPD1E05U06DPYTG4,Package_TO_SOT_SMD:USON-2-1x1mm,provisional,Confirm topology and package availability
+R1,1,USB-C CC1 pulldown 5.1 kOhm,Yageo,RC0402FR-075K1L,Resistor_SMD:R_0402_1005Metric,provisional,Verify tolerance and lifecycle
+R2,1,USB-C CC2 pulldown 5.1 kOhm,Yageo,RC0402FR-075K1L,Resistor_SMD:R_0402_1005Metric,provisional,Verify tolerance and lifecycle
+R3,1,I2C SDA pullup 10 kOhm,Yageo,RC0402FR-0710KL,Resistor_SMD:R_0402_1005Metric,provisional,Calculate rise time with bus capacitance
+R4,1,I2C SCL pullup 10 kOhm,Yageo,RC0402FR-0710KL,Resistor_SMD:R_0402_1005Metric,provisional,Calculate rise time with bus capacitance
+C1,1,USB input bypass 1 uF 10 V X5R,Murata,GRM155R61A105KE15D,Capacitor_SMD:C_0402_1005Metric,provisional,Verify DC bias derating
+C2,1,LDO output 1 uF 10 V X5R,Murata,GRM155R61A105KE15D,Capacitor_SMD:C_0402_1005Metric,provisional,Verify DC bias derating
+C3,1,MCU decoupling 100 nF,Murata,GRM155R71C104KA01D,Capacitor_SMD:C_0402_1005Metric,provisional,Verify voltage rating
+C4,1,Sensor decoupling 100 nF,Murata,GRM155R71C104KA01D,Capacitor_SMD:C_0402_1005Metric,provisional,Verify voltage rating
+J2,1,SWD programming header,Samtec,FTSH-105-01-L-DV-K,Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical,provisional,Verify assembly and programming fixture interface
