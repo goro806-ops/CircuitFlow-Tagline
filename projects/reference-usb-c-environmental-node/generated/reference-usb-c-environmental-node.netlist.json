@@ -1,0 +1,459 @@
+{
+  "components": [
+    {
+      "ref": "J1",
+      "mpn": "1054500101",
+      "footprint": "Connector_USB:USB_C_Receptacle_Molex_1054500101",
+      "symbol_library_id": "Connector:USB_C_Receptacle_USB2.0_16P",
+      "symbol_name": "USB_C_Receptacle_USB2.0_16P",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "A4": "USB_VBUS_5V",
+        "A9": "USB_VBUS_5V",
+        "B4": "USB_VBUS_5V",
+        "B9": "USB_VBUS_5V",
+        "A1": "GND",
+        "A12": "GND",
+        "B1": "GND",
+        "B12": "GND",
+        "A5": "USB_CC1",
+        "B5": "USB_CC2"
+      }
+    },
+    {
+      "ref": "U1",
+      "mpn": "TLV75533PDBVR",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "symbol_library_id": "Regulator_Linear:TLV75533PDBVR",
+      "symbol_name": "TLV75533PDBVR",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "GND",
+        "2": "USB_VBUS_5V",
+        "3": "+3V3",
+        "4": "U1_EN",
+        "5": "USB_VBUS_5V"
+      }
+    },
+    {
+      "ref": "U2",
+      "mpn": "STM32G031K8T6",
+      "footprint": "Package_QFP:LQFP-32_7x7mm_P0.8mm",
+      "symbol_library_id": "MCU_ST_STM32G0:STM32G031K8Tx",
+      "symbol_name": "STM32G031K8Tx",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "VDD": "+3V3",
+        "VSS": "GND",
+        "SCL": "I2C_SCL",
+        "SDA": "I2C_SDA",
+        "SWDIO": "SWDIO",
+        "SWCLK": "SWCLK",
+        "NRST": "NRST"
+      }
+    },
+    {
+      "ref": "U3",
+      "mpn": "BME280",
+      "footprint": "Sensor_Mechanical:BME280",
+      "symbol_library_id": "Sensor_Environmental:BME280",
+      "symbol_name": "BME280",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "GND",
+        "2": "+3V3",
+        "3": "I2C_SDA",
+        "4": "I2C_SCL",
+        "5": "GND",
+        "6": "+3V3",
+        "7": "GND",
+        "8": "+3V3"
+      }
+    },
+    {
+      "ref": "D1",
+      "mpn": "TPD1E05U06DPYTG4",
+      "footprint": "Package_TO_SOT_SMD:USON-2-1x1mm",
+      "symbol_library_id": "Device:D_TVS",
+      "symbol_name": "D_TVS",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "USB_CC1",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R1",
+      "mpn": "RC0402FR-075K1L",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "symbol_library_id": "Device:R",
+      "symbol_name": "R",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "USB_CC1",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R2",
+      "mpn": "RC0402FR-075K1L",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "symbol_library_id": "Device:R",
+      "symbol_name": "R",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "USB_CC2",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "R3",
+      "mpn": "RC0402FR-0710KL",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "symbol_library_id": "Device:R",
+      "symbol_name": "R",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "+3V3",
+        "2": "I2C_SDA"
+      }
+    },
+    {
+      "ref": "R4",
+      "mpn": "RC0402FR-0710KL",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "symbol_library_id": "Device:R",
+      "symbol_name": "R",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "+3V3",
+        "2": "I2C_SCL"
+      }
+    },
+    {
+      "ref": "C1",
+      "mpn": "GRM155R61A105KE15D",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "symbol_library_id": "Device:C",
+      "symbol_name": "C",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "USB_VBUS_5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "mpn": "GRM155R61A105KE15D",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "symbol_library_id": "Device:C",
+      "symbol_name": "C",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "mpn": "GRM155R71C104KA01D",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "symbol_library_id": "Device:C",
+      "symbol_name": "C",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "mpn": "GRM155R71C104KA01D",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "symbol_library_id": "Device:C",
+      "symbol_name": "C",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "J2",
+      "mpn": "FTSH-105-01-L-DV-K",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical",
+      "symbol_library_id": "Connector_Generic:Conn_02x05_Odd_Even",
+      "symbol_name": "Conn_02x05_Odd_Even",
+      "footprint_verified": false,
+      "pin_map_verified": false,
+      "pins": {
+        "1": "+3V3",
+        "2": "SWDIO",
+        "3": "GND",
+        "4": "SWCLK",
+        "5": "GND",
+        "6": "NRST"
+      }
+    }
+  ],
+  "nets": [
+    {
+      "name": "USB_VBUS_5V",
+      "connected": [
+        "J1.A4",
+        "J1.A9",
+        "J1.B4",
+        "J1.B9",
+        "U1.2",
+        "U1.5",
+        "C1.1"
+      ]
+    },
+    {
+      "name": "+3V3",
+      "connected": [
+        "U1.3",
+        "U2.VDD",
+        "U3.2",
+        "U3.6",
+        "U3.8",
+        "R3.1",
+        "R4.1",
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "J2.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "connected": [
+        "J1.A1",
+        "J1.A12",
+        "J1.B1",
+        "J1.B12",
+        "U1.1",
+        "U2.VSS",
+        "U3.1",
+        "U3.5",
+        "U3.7",
+        "D1.2",
+        "R1.2",
+        "R2.2",
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "J2.3",
+        "J2.5"
+      ]
+    },
+    {
+      "name": "USB_CC1",
+      "connected": [
+        "J1.A5",
+        "D1.1",
+        "R1.1"
+      ]
+    },
+    {
+      "name": "USB_CC2",
+      "connected": [
+        "J1.B5",
+        "R2.1"
+      ]
+    },
+    {
+      "name": "I2C_SDA",
+      "connected": [
+        "U2.SDA",
+        "U3.3",
+        "R3.2"
+      ]
+    },
+    {
+      "name": "I2C_SCL",
+      "connected": [
+        "U2.SCL",
+        "U3.4",
+        "R4.2"
+      ]
+    },
+    {
+      "name": "SWDIO",
+      "connected": [
+        "U2.SWDIO",
+        "J2.2"
+      ]
+    },
+    {
+      "name": "SWCLK",
+      "connected": [
+        "U2.SWCLK",
+        "J2.4"
+      ]
+    },
+    {
+      "name": "NRST",
+      "connected": [
+        "U2.NRST",
+        "J2.6"
+      ]
+    }
+  ],
+  "bom": [
+    {
+      "ref": "J1",
+      "quantity": "1",
+      "description": "USB Type-C receptacle power/data connector",
+      "manufacturer": "Molex",
+      "mpn": "1054500101",
+      "footprint": "Connector_USB:USB_C_Receptacle_Molex_1054500101",
+      "status": "provisional",
+      "verification_notes": "Verify manufacturer drawing and exact KiCad footprint"
+    },
+    {
+      "ref": "U1",
+      "quantity": "1",
+      "description": "3.3 V 500 mA LDO",
+      "manufacturer": "Texas Instruments",
+      "mpn": "TLV75533PDBVR",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "status": "provisional",
+      "verification_notes": "Confirm package pinout and thermal copper"
+    },
+    {
+      "ref": "U2",
+      "quantity": "1",
+      "description": "Arm Cortex-M0+ MCU",
+      "manufacturer": "STMicroelectronics",
+      "mpn": "STM32G031K8T6",
+      "footprint": "Package_QFP:LQFP-32_7x7mm_P0.8mm",
+      "status": "provisional",
+      "verification_notes": "Verify exact orderable package and alternate status"
+    },
+    {
+      "ref": "U3",
+      "quantity": "1",
+      "description": "Temperature humidity pressure sensor",
+      "manufacturer": "Bosch Sensortec",
+      "mpn": "BME280",
+      "footprint": "Sensor_Mechanical:BME280",
+      "status": "provisional",
+      "verification_notes": "Verify exact supplier MPN and land pattern"
+    },
+    {
+      "ref": "D1",
+      "quantity": "1",
+      "description": "Low-capacitance ESD protection",
+      "manufacturer": "Texas Instruments",
+      "mpn": "TPD1E05U06DPYTG4",
+      "footprint": "Package_TO_SOT_SMD:USON-2-1x1mm",
+      "status": "provisional",
+      "verification_notes": "Confirm topology and package availability"
+    },
+    {
+      "ref": "R1",
+      "quantity": "1",
+      "description": "USB-C CC1 pulldown 5.1 kOhm",
+      "manufacturer": "Yageo",
+      "mpn": "RC0402FR-075K1L",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "status": "provisional",
+      "verification_notes": "Verify tolerance and lifecycle"
+    },
+    {
+      "ref": "R2",
+      "quantity": "1",
+      "description": "USB-C CC2 pulldown 5.1 kOhm",
+      "manufacturer": "Yageo",
+      "mpn": "RC0402FR-075K1L",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "status": "provisional",
+      "verification_notes": "Verify tolerance and lifecycle"
+    },
+    {
+      "ref": "R3",
+      "quantity": "1",
+      "description": "I2C SDA pullup 10 kOhm",
+      "manufacturer": "Yageo",
+      "mpn": "RC0402FR-0710KL",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "status": "provisional",
+      "verification_notes": "Calculate rise time with bus capacitance"
+    },
+    {
+      "ref": "R4",
+      "quantity": "1",
+      "description": "I2C SCL pullup 10 kOhm",
+      "manufacturer": "Yageo",
+      "mpn": "RC0402FR-0710KL",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "status": "provisional",
+      "verification_notes": "Calculate rise time with bus capacitance"
+    },
+    {
+      "ref": "C1",
+      "quantity": "1",
+      "description": "USB input bypass 1 uF 10 V X5R",
+      "manufacturer": "Murata",
+      "mpn": "GRM155R61A105KE15D",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "status": "provisional",
+      "verification_notes": "Verify DC bias derating"
+    },
+    {
+      "ref": "C2",
+      "quantity": "1",
+      "description": "LDO output 1 uF 10 V X5R",
+      "manufacturer": "Murata",
+      "mpn": "GRM155R61A105KE15D",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "status": "provisional",
+      "verification_notes": "Verify DC bias derating"
+    },
+    {
+      "ref": "C3",
+      "quantity": "1",
+      "description": "MCU decoupling 100 nF",
+      "manufacturer": "Murata",
+      "mpn": "GRM155R71C104KA01D",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "status": "provisional",
+      "verification_notes": "Verify voltage rating"
+    },
+    {
+      "ref": "C4",
+      "quantity": "1",
+      "description": "Sensor decoupling 100 nF",
+      "manufacturer": "Murata",
+      "mpn": "GRM155R71C104KA01D",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "status": "provisional",
+      "verification_notes": "Verify voltage rating"
+    },
+    {
+      "ref": "J2",
+      "quantity": "1",
+      "description": "SWD programming header",
+      "manufacturer": "Samtec",
+      "mpn": "FTSH-105-01-L-DV-K",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical",
+      "status": "provisional",
+      "verification_notes": "Verify assembly and programming fixture interface"
+    }
+  ]
+}

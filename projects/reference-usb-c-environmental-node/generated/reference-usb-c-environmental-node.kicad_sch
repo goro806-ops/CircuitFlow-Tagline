@@ -1,0 +1,12 @@
+(kicad_sch (version 20231120) (generator "circuitflow") (generator_version "1.10.0")
+  (uuid "00000000-0000-0000-0000-000000000001")
+  (paper "A4")
+  (title_block
+    (title "reference-usb-c-environmental-node")
+    (date "2026-12-03")
+    (comment 1 "Netlist-only export: 14 components in netlist.json; 10 logical nets")
+    (comment 2 "Assign verified KiCad symbols and pins before production release")
+  )
+  (lib_symbols)
+  (sheet_instances (path "/" (page "1")))
+)
