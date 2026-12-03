@@ -23,7 +23,7 @@ async function verify(connectionString = process.env.DATABASE_URL) {
 
     const counts = {};
     for (const table of requiredTables) {
-      const result = await client.query(`SELECT count(*)::int AS count FROM ${table}`);
+      const result = await client.query(`SELECT count(*)::int AS count FROM public."${table.replace(/"/g, '""')}"`);
       counts[table] = result.rows[0].count;
     }
 
@@ -31,7 +31,7 @@ async function verify(connectionString = process.env.DATABASE_URL) {
       SELECT count(*)::int AS users,
              count(*) FILTER (WHERE data ? 'api_key_hash')::int AS hashed_api_keys,
              count(*) FILTER (WHERE data ? 'api_key')::int AS plaintext_api_keys
-      FROM cf_users
+      FROM public.cf_users
     `);
     const auth = authResult.rows[0];
     if (auth.plaintext_api_keys > 0) throw new Error('restore contains plaintext API-key fields');
@@ -39,7 +39,7 @@ async function verify(connectionString = process.env.DATABASE_URL) {
       throw new Error('not every restored user has an API-key hash field');
     }
 
-    const projectResult = await client.query(`SELECT data FROM cf_projects ORDER BY updated_at DESC LIMIT 1`);
+    const projectResult = await client.query(`SELECT data FROM public.cf_projects ORDER BY updated_at DESC LIMIT 1`);
     if (projectResult.rows[0]) {
       const data = projectResult.rows[0].data;
       if (!data || typeof data !== 'object' || !data.project_id) throw new Error('latest restored project JSON is invalid');
@@ -55,7 +55,7 @@ async function verify(connectionString = process.env.DATABASE_URL) {
     if (!checkpointTables.length) throw new Error('LangGraph checkpoint tables are missing');
     const checkpointCounts = {};
     for (const table of checkpointTables) {
-      const result = await client.query(`SELECT count(*)::int AS count FROM "${table.replace(/"/g, '""')}"`);
+      const result = await client.query(`SELECT count(*)::int AS count FROM public."${table.replace(/"/g, '""')}"`);
       checkpointCounts[table] = result.rows[0].count;
     }
 
