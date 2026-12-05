@@ -11,6 +11,7 @@ const crypto = require("crypto");
 const DATA_DIR = path.join(process.cwd(), "data");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const PROJECTS_DIR = path.join(DATA_DIR, "projects");
+const RUNS_FILE = path.join(DATA_DIR, "runs.json");
 
 let pool = null;
 let pgReady = null;
@@ -63,8 +64,18 @@ async function initPostgres() {
         data JSONB NOT NULL,
         updated_at TIMESTAMPTZ DEFAULT NOW()
       );
+      CREATE TABLE IF NOT EXISTS cf_runs (
+        run_id TEXT PRIMARY KEY,
+        owner_id TEXT,
+        project_id TEXT,
+        status TEXT NOT NULL,
+        data JSONB NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
       CREATE INDEX IF NOT EXISTS cf_projects_owner ON cf_projects(owner_id);
       CREATE INDEX IF NOT EXISTS cf_sessions_exp ON cf_sessions(expires_at);
+      CREATE INDEX IF NOT EXISTS cf_runs_owner ON cf_runs(owner_id);
     `);
     const legacySessions = await p.query("SELECT token FROM cf_sessions WHERE token LIKE 'tok_%'");
     for (const row of legacySessions.rows) {
@@ -83,6 +94,7 @@ async function initPostgres() {
 function ensureJsonFiles() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(PROJECTS_DIR)) fs.mkdirSync(PROJECTS_DIR, { recursive: true });
+  if (!fs.existsSync(RUNS_FILE)) fs.writeFileSync(RUNS_FILE, JSON.stringify({ runs: [] }, null, 2));
   if (!fs.existsSync(USERS_FILE)) {
     fs.writeFileSync(USERS_FILE, JSON.stringify({ users: [], sessions: [] }, null, 2));
   }
@@ -290,6 +302,59 @@ async function listProjects(ownerId = null) {
     .sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
 }
 
+async function createRun(run) {
+  if (!run?.run_id) throw new Error("run_id required");
+  if (await initPostgres()) {
+    await pool.query(
+      `INSERT INTO cf_runs (run_id, owner_id, project_id, status, data, updated_at)
+       VALUES ($1, $2, $3, $4, $5::jsonb, NOW())`,
+      [run.run_id, run.owner_id || null, run.project_id || null, run.status || "queued", JSON.stringify(run)]
+    );
+    return run;
+  }
+  ensureJsonFiles();
+  const data = JSON.parse(fs.readFileSync(RUNS_FILE, "utf8"));
+  data.runs = data.runs || [];
+  data.runs.push(run);
+  fs.writeFileSync(RUNS_FILE, JSON.stringify(data, null, 2));
+  return run;
+}
+
+async function getRun(runId, ownerId = null) {
+  if (!runId) return null;
+  if (await initPostgres()) {
+    const r = await pool.query(
+      "SELECT data FROM cf_runs WHERE run_id = $1 AND ($2::text IS NULL OR owner_id = $2) LIMIT 1",
+      [runId, ownerId]
+    );
+    return r.rows[0]?.data || null;
+  }
+  ensureJsonFiles();
+  const data = JSON.parse(fs.readFileSync(RUNS_FILE, "utf8"));
+  return (data.runs || []).find((run) => run.run_id === runId && (!ownerId || run.owner_id === ownerId)) || null;
+}
+
+async function updateRun(runId, patch) {
+  const current = await getRun(runId);
+  if (!current) return null;
+  const next = { ...current, ...patch, updated_at: new Date().toISOString() };
+  if (await initPostgres()) {
+    await pool.query(
+      `UPDATE cf_runs SET project_id = $2, status = $3, data = $4::jsonb, updated_at = NOW()
+       WHERE run_id = $1`,
+      [runId, next.project_id || null, next.status || "unknown", JSON.stringify(next)]
+    );
+    return next;
+  }
+  ensureJsonFiles();
+  const data = JSON.parse(fs.readFileSync(RUNS_FILE, "utf8"));
+  const index = (data.runs || []).findIndex((run) => run.run_id === runId);
+  if (index < 0) return null;
+  data.runs[index] = next;
+  fs.writeFileSync(RUNS_FILE, JSON.stringify(data, null, 2));
+  return next;
+}
+
 function summarizeProject(data) {
   return {
     project_id: data.project_id,
@@ -324,5 +389,8 @@ module.exports = {
   createSession,
   saveProject,
   loadProject,
-  listProjects
+  listProjects,
+  createRun,
+  getRun,
+  updateRun
 };

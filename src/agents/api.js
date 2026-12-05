@@ -187,6 +187,57 @@ router.post("/run", requireAuth, async (req, res) => {
   }
 });
 
+router.post("/run-async", requireAuth, async (req, res) => {
+  try {
+    const prompt = (req.body && req.body.prompt) || "";
+    if (!prompt || typeof prompt !== "string") return res.status(400).json({ success: false, error: "prompt (string) is required" });
+    if (prompt.length > 12000) return res.status(400).json({ success: false, error: "prompt must be 12000 characters or fewer" });
+    const run = {
+      run_id: `run_${crypto.randomBytes(12).toString("hex")}`,
+      owner_id: req.user.user_id,
+      status: "queued",
+      prompt,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    await store.createRun(run);
+    setImmediate(async () => {
+      await store.updateRun(run.run_id, { status: "running", started_at: new Date().toISOString() });
+      try {
+        let runPipeline;
+        try {
+          ({ runPipeline } = require("./langgraphOrchestrator"));
+        } catch {
+          ({ runPipeline } = require("./orchestrator"));
+        }
+        const project = await runPipeline(prompt);
+        project.owner_id = run.owner_id;
+        project.owner_name = req.user.name;
+        await store.saveProject(project);
+        await store.updateRun(run.run_id, { status: "completed", project_id: project.project_id, completed_at: new Date().toISOString() });
+      } catch (error) {
+        console.error("[api/agents/run-async]", redactSecrets(error.message));
+        await store.updateRun(run.run_id, { status: "failed", error: redactSecrets(error.message), completed_at: new Date().toISOString() });
+      }
+    });
+    res.status(202).json({ success: true, run_id: run.run_id, status: run.status, status_url: `/api/agents/runs/${run.run_id}` });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, error: err.message });
+  }
+});
+
+router.get("/runs/:id", requireAuth, async (req, res) => {
+  try {
+    const run = await store.getRun(req.params.id, req.user.user_id);
+    if (!run) return res.status(404).json({ success: false, error: "Run not found" });
+    const response = { ...run };
+    delete response.prompt;
+    res.json({ success: true, run: response, project_url: run.project_id ? `/api/agents/projects/${run.project_id}` : null });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, error: err.message });
+  }
+});
+
 router.get("/projects", async (req, res) => {
   try {
     const userId = req.user ? req.user.user_id : null;
@@ -605,6 +656,8 @@ router.get("/status", async (req, res) => {
     endpoints: {
       google: "GET /api/agents/auth/google",
       run: "POST /api/agents/run",
+      run_async: "POST /api/agents/run-async",
+      run_status: "GET /api/agents/runs/:id",
       validate_all: "POST /api/agents/projects/:id/validate-all",
       turnkey_status: "GET /api/agents/projects/:id/turnkey-status",
       release_package: "GET /api/agents/projects/:id/release-package",
