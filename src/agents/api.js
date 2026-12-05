@@ -24,6 +24,8 @@ const { evaluateReleaseReadiness, designFingerprint } = require("./releaseGate")
 const { auditBom } = require("./bomVerification");
 const { assertOwner } = require("./projectAccess");
 const { redactSecrets } = require("./redact");
+const { buildTurnkeyOverview, buildReleaseManifest } = require("./turnkey");
+const { ZipArchive } = require("archiver");
 
 const router = express.Router();
 
@@ -313,6 +315,54 @@ router.post("/projects/:id/spice-validation", requireAuth, async (req, res) => {
   }
 });
 
+router.post("/projects/:id/validate-all", requireAuth, async (req, res) => {
+  try {
+    const project = await loadProjectOrThrow(req.params.id);
+    assertOwner(req, project);
+    if (!project.schematic || !project.pcb) return res.status(404).json({ success: false, error: "Need schematic and PCB" });
+    const kicad = generateKicadProject(project);
+    const kicadValidation = validateKicadBundle(kicad.files);
+    const bundleHash = crypto.createHash("sha256");
+    for (const name of Object.keys(kicad.files).sort()) bundleHash.update(name).update("\0").update(String(kicad.files[name])).update("\0");
+    project.kicad_validation = {
+      ...kicadValidation,
+      bundle_sha256: bundleHash.digest("hex"),
+      source_design_fingerprint: designFingerprint(project),
+      recorded_at: new Date().toISOString(),
+      recorded_by: req.user.user_id,
+      source: "server-generated-kicad-export"
+    };
+    const spiceResult = runSimulationAndThermal(project.architecture || {}, project.bom || {}, project.consumer || {}, project.enclosure || project.shape || {});
+    project.spice_validation = {
+      engine: spiceResult.simulation.engine,
+      status: spiceResult.simulation.status,
+      available: spiceResult.simulation.available === true,
+      analytical_fallback: spiceResult.simulation.analytical_fallback === true,
+      netlist_sha256: crypto.createHash("sha256").update(String(spiceResult.spiceNetlist || "")).digest("hex"),
+      source_design_fingerprint: designFingerprint(project),
+      recorded_at: new Date().toISOString(),
+      recorded_by: req.user.user_id,
+      source: "server-generated-spice-simulation"
+    };
+    project.history = project.history || [];
+    project.history.push({ timestamp: new Date().toISOString(), agent: "TurnkeyValidationCoordinator", action: "validate_all_recorded", details: { kicad_status: kicadValidation.status, spice_status: project.spice_validation.status, recorded_by: req.user.user_id } });
+    await store.saveProject(project);
+    res.json({ success: true, project_id: project.project_id, overview: buildTurnkeyOverview(project), readiness: evaluateReleaseReadiness(project) });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, error: err.message });
+  }
+});
+
+router.get("/projects/:id/turnkey-status", async (req, res) => {
+  try {
+    const project = await loadProjectOrThrow(req.params.id);
+    assertOwner(req, project);
+    res.json({ success: true, ...buildTurnkeyOverview(project) });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, error: err.message });
+  }
+});
+
 router.get("/projects/:id/kicad.sch", async (req, res) => {
   try {
     const project = await loadProjectOrThrow(req.params.id);
@@ -352,6 +402,39 @@ router.get("/projects/:id/release-readiness", async (req, res) => {
       ...readiness,
       note: "This endpoint evaluates evidence and recorded human decisions; it does not certify or authorize a product."
     });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, error: err.message });
+  }
+});
+
+router.get("/projects/:id/release-package", async (req, res) => {
+  try {
+    const project = await loadProjectOrThrow(req.params.id);
+    assertOwner(req, project);
+    const overview = buildTurnkeyOverview(project);
+    const manifest = buildReleaseManifest(project, overview);
+    const kicad = project.schematic && project.pcb ? generateKicadProject(project) : { files: {} };
+    const archive = new ZipArchive({ zlib: { level: 9 } });
+    const buffers = [];
+    const completed = new Promise((resolve, reject) => {
+      archive.on("data", (chunk) => buffers.push(chunk));
+      archive.on("end", () => resolve(Buffer.concat(buffers)));
+      archive.on("error", reject);
+    });
+    archive.append(JSON.stringify(project, null, 2), { name: "00_Project/project.json" });
+    archive.append(JSON.stringify(overview, null, 2), { name: "00_Project/turnkey-overview.json" });
+    archive.append(JSON.stringify(evaluateReleaseReadiness(project), null, 2), { name: "00_Project/release-readiness.json" });
+    archive.append(JSON.stringify(manifest, null, 2), { name: "00_Project/manifest.json" });
+    for (const [name, content] of Object.entries(kicad.files)) archive.append(String(content), { name: `01_Design/${name}` });
+    archive.append(JSON.stringify(project.bom || {}, null, 2), { name: "02_BOM/bom.json" });
+    archive.append(JSON.stringify(auditBom(project), null, 2), { name: "02_BOM/bom-audit.json" });
+    archive.append(JSON.stringify(project.spice_validation || {}, null, 2), { name: "03_Simulation/spice-validation.json" });
+    archive.append(`# CircuitFlow turnkey release candidate\n\nStatus: **${overview.readiness_status}**\n\nProduction ready: **${overview.production_ready ? "yes" : "no"}**\n\nThis package contains automated outputs and evidence status. It is not a certification or substitute for qualified human review.\n`, { name: "04_Release/README.md" });
+    archive.finalize();
+    const buffer = await completed;
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", `attachment; filename="${project.project_id}-release-candidate.zip"`);
+    res.send(buffer);
   } catch (err) {
     res.status(err.status || 500).json({ success: false, error: err.message });
   }
@@ -515,13 +598,16 @@ router.get("/status", async (req, res) => {
       register: "POST /api/agents/auth/register",
       login: "POST /api/agents/auth/login"
     },
-    exports: ["json", "openscad", "stl", "kicad_sch", "kicad_pcb"],
+    exports: ["json", "openscad", "stl", "kicad_sch", "kicad_pcb", "turnkey_release_package"],
     checkpointer,
     checkpointer_ready: checkpointerInfo.ready,
     checkpointer_error: checkpointerInfo.error,
     endpoints: {
       google: "GET /api/agents/auth/google",
       run: "POST /api/agents/run",
+      validate_all: "POST /api/agents/projects/:id/validate-all",
+      turnkey_status: "GET /api/agents/projects/:id/turnkey-status",
+      release_package: "GET /api/agents/projects/:id/release-package",
       status: "GET /api/agents/status",
       llm_test: "GET /api/agents/llm/test",
       ui: "/agents.html"
