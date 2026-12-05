@@ -57,6 +57,19 @@
             </div>
           </div>
 
+          <article id="turnkeyCard" class="card full hidden" style="margin-bottom:12px;border-color:#5b8def;">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+              <div><h3 style="margin:0">Turnkey project control</h3><p id="turnkeyMeta" class="hint" style="margin:4px 0 0">Automated validation and release package status.</p></div>
+              <span id="turnkeyStatus" class="badge">not checked</span>
+            </div>
+            <pre id="turnkeyOut" style="margin-top:10px"></pre>
+            <div id="blockersOut" class="hint" style="margin:10px 0"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="validateAllBtn" class="btn primary" style="width:auto">Run all validation</button>
+              <button type="button" id="releasePackageBtn" class="btn ghost" style="width:auto">Download release candidate</button>
+            </div>
+          </article>
+
           <div id="humanReview" class="card full hidden" style="margin-bottom:12px;border-color:#f0b429;">
             <h3>Human review required</h3>
             <p class="hint" style="margin-top:0">This project was escalated. Record a decision:</p>

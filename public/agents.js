@@ -189,9 +189,78 @@ function renderSummary(data) {
       viewLink.href = `/project.html?id=${encodeURIComponent(id)}`;
       show(viewLink);
     }
+    loadTurnkeyStatus(id);
   }
 
   hide(emptyState); hide(loadingState); hide(errorState); show(results);
+}
+
+function renderTurnkeyStatus(data) {
+  const card = $("turnkeyCard");
+  if (!card) return;
+  show(card);
+  const status = data.readiness_status || data.stage || "unknown";
+  const badge = $("turnkeyStatus");
+  if (badge) {
+    badge.textContent = data.production_ready ? "production-ready pending release record" : status;
+    badge.className = "badge " + (data.production_ready ? "ok" : status === "BLOCKED_PENDING_HUMAN_AND_EVIDENCE_GATES" ? "warn" : "ok");
+  }
+  const meta = $("turnkeyMeta");
+  if (meta) meta.textContent = `Stage: ${data.stage || "unknown"} · Revision: ${(data.revision || "").slice(0, 12) || "not available"}`;
+  const out = $("turnkeyOut");
+  if (out) out.textContent = JSON.stringify({ production_ready: data.production_ready, validation: data.validation, bom: data.bom, blockers: data.blockers }, null, 2);
+  const blockers = Array.isArray(data.blockers) ? data.blockers : [];
+  const blockersOut = $("blockersOut");
+  if (blockersOut) blockersOut.textContent = blockers.length ? `Blockers: ${blockers.join(" · ")}` : "No automated blockers reported. Human evidence and sign-off gates still apply.";
+  if ($("validateAllBtn")) $("validateAllBtn").dataset.projectId = data.project_id || "";
+  if ($("releasePackageBtn")) {
+    $("releasePackageBtn").dataset.projectId = data.project_id || "";
+    bindProtectedDownload($("releasePackageBtn"), `/api/agents/projects/${data.project_id}/release-package`, `${data.project_id}-release-candidate.zip`);
+  }
+}
+
+async function loadTurnkeyStatus(projectId) {
+  try {
+    const res = await fetch(`/api/agents/projects/${projectId}/turnkey-status`, { headers: authHeaders() });
+    const data = await res.json();
+    if (res.ok && data.success) renderTurnkeyStatus(data);
+  } catch (_) {}
+}
+
+async function pollRun(runId) {
+  for (let attempt = 0; attempt < 180; attempt += 1) {
+    const res = await fetch(`/api/agents/runs/${encodeURIComponent(runId)}`, { headers: authHeaders() });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || `Run status failed (HTTP ${res.status})`);
+    const state = data.run || {};
+    const loadingText = loadingState.querySelector("p");
+    if (loadingText) loadingText.textContent = `Agents working… ${state.status || "queued"}`;
+    if (state.status === "completed") return state.project_id;
+    if (state.status === "failed") throw new Error(state.error || "Design run failed");
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  throw new Error("Design run is still processing; reopen the project list and check again shortly.");
+}
+
+async function validateAll() {
+  const id = $("validateAllBtn")?.dataset?.projectId;
+  if (!id) return;
+  const button = $("validateAllBtn");
+  if (button) button.disabled = true;
+  try {
+    const res = await fetch(`/api/agents/projects/${id}/validate-all`, {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: "{}"
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || "Validation failed");
+    renderTurnkeyStatus(data.overview || data);
+  } catch (err) {
+    alert(err.message || "Validation failed");
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
 async function runPipeline() {
@@ -202,14 +271,18 @@ async function runPipeline() {
   hide(emptyState); hide(results); hide(errorState); show(loadingState);
 
   try {
-    const res = await fetch("/api/agents/run", {
+    const res = await fetch("/api/agents/run-async", {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ prompt })
     });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.error || `HTTP ${res.status}`);
-    renderSummary(data);
+    const projectId = await pollRun(data.run_id);
+    const projectResponse = await fetch(`/api/agents/projects/${projectId}`, { headers: authHeaders() });
+    const projectData = await projectResponse.json();
+    if (!projectResponse.ok || !projectData.success) throw new Error(projectData.error || "Completed project could not be loaded");
+    renderSummary({ success: true, project: projectData.project, project_id: projectId, status: projectData.project.status });
     loadProjects();
   } catch (err) {
     hide(loadingState);
@@ -273,6 +346,7 @@ async function loadProjects() {
 
 runBtn.addEventListener("click", runPipeline);
 $("refreshProjects").addEventListener("click", loadProjects);
+$("validateAllBtn")?.addEventListener("click", validateAll);
 const logoutBtn = $("logoutBtn");
 if (logoutBtn) logoutBtn.addEventListener("click", () => { clearSession(); loadProjects(); });
 
