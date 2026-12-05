@@ -630,6 +630,8 @@ router.get("/status", async (req, res) => {
     await store.initPostgres();
   } catch (_) {}
 
+  const checkpointerConfigured = Boolean(process.env.DATABASE_URL);
+
   res.json({
     success: true,
     version: APP_VERSION,
@@ -650,7 +652,8 @@ router.get("/status", async (req, res) => {
       login: "POST /api/agents/auth/login"
     },
     exports: ["json", "openscad", "stl", "kicad_sch", "kicad_pcb", "turnkey_release_package"],
-    checkpointer,
+    checkpointer: checkpointerInfo.backend || checkpointer,
+    checkpointer_configured: checkpointerConfigured,
     checkpointer_ready: checkpointerInfo.ready,
     checkpointer_error: checkpointerInfo.error,
     endpoints: {
